@@ -1,0 +1,4 @@
+# Keep source documents off the public website: they hold private details
+*.docx
+*.doc
+*.pdf

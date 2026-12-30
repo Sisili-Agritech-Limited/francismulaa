@@ -16,22 +16,45 @@ document.addEventListener("keydown", (e) => {
 /* ---------- Highlight the current section in the menu ---------- */
 const sections = [...document.querySelectorAll("main section[id]")];
 
+const tocLinks = [...document.querySelectorAll(".toc a")];
+
+// In the left sidebar, highlight the subsection being read
+function markSubsection(atBottom) {
+  const line = 140; // just below the fixed header
+  const passed = (el) => el.getBoundingClientRect().top <= line;
+  const section = sections.filter(passed).pop();
+  const links = tocLinks.filter((a) => section && section.contains(a));
+  // The current subsection is the last one whose heading has passed the line
+  let current = links.filter((a) => passed(document.getElementById(a.hash.slice(1)))).pop() || links[0];
+  // At the very bottom the last headings cannot reach the line, so use the one clicked, or the last
+  if (atBottom && links.length) {
+    current = links.find((a) => a.hash === location.hash) || links[links.length - 1];
+  }
+  tocLinks.forEach((a) => {
+    if (a === current) a.setAttribute("aria-current", "true");
+    else a.removeAttribute("aria-current");
+  });
+}
+
 function markCurrent() {
   // The current section is the last one whose top has passed 30% of the window
   const line = window.innerHeight * 0.3;
   let current = sections[0];
   sections.forEach((s) => { if (s.getBoundingClientRect().top <= line) current = s; });
   // At the very bottom, the last section is current even if it is short
-  if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+  const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+  if (atBottom) {
     current = sections[sections.length - 1];
   }
   nav.querySelectorAll("a").forEach((a) => {
     if (a.getAttribute("href") === `#${current.id}`) a.setAttribute("aria-current", "true");
     else a.removeAttribute("aria-current");
   });
+  markSubsection(atBottom);
 }
 window.addEventListener("scroll", markCurrent, { passive: true });
 window.addEventListener("resize", markCurrent);
+window.addEventListener("hashchange", markCurrent);
 markCurrent();
 
 /* ---------- Publications ---------- */

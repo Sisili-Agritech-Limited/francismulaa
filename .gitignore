@@ -1,0 +1,9 @@
+# Source documents hold private details: never publish them
+*.docx
+*.doc
+*.pdf
+
+# System files
+Thumbs.db
+desktop.ini
+.DS_Store
